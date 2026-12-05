@@ -65,7 +65,6 @@ def feature_from_color(color: Tuple[int, int, int]) -> Feature | None:
 
 def convert_mask(mask_rgb):
     mask_np = np.asarray(mask_rgb)
-    mask_np = mask_np[..., ::-1]
     mask = np.full(mask_rgb.shape[:2], 255, dtype=np.int64)
 
     for feature in _FEATURE_FROM_COLOR.values():

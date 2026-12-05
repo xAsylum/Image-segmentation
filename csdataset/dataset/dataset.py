@@ -70,6 +70,7 @@ class CityScapesDataset(Dataset):
         return self.imgs[offset], self.masks[offset]
 
     def load_from_paths(self, img_path, mask_path) -> tuple[Tensor, Tensor]:
-        img = torch.from_numpy(cv2.imread(img_path))
-        mask = convert_mask(torch.from_numpy(cv2.imread(mask_path)))
+        img_bgr = cv2.cvtColor(cv2.imread(img_path), cv2.COLOR_BGR2RGB)
+        img = torch.as_tensor(img_bgr, dtype=torch.float32).permute(2, 0, 1) / 255.0
+        mask = convert_mask(torch.from_numpy(cv2.cvtColor(cv2.imread(mask_path), cv2.COLOR_BGR2RGB)))
         return img, mask
