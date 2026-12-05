@@ -21,7 +21,7 @@ class DatasetSetting:
             batchSize: int|None = None):
         assert(preloadSetting != PreloadSetting.BATCH or batchSize is not None)
         self.preload = preloadSetting
-        self.batchSize = batchSize
+        self.batch_settings = batchSize
 
 class DatasetSettings:
     @staticmethod

@@ -1,6 +1,6 @@
-from csdataset.importer import DatasetImport
-from csdataset.types import DatasetType, DatasetSettings, DatasetSetting
-from csdataset.dataset import CityScapesDataset
+from csdataset.dataset.importer import DatasetImport
+from csdataset.dataset.types import DatasetType, DatasetSettings, DatasetSetting
+from csdataset.dataset.dataset import CityScapesDataset
 
 def create_dataset(
         path: str,

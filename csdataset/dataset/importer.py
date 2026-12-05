@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
-import sys
-from csdataset.types import EntryType, DatasetType
+from csdataset.dataset.types import EntryType, DatasetType
 
 class DatasetImport:
     
