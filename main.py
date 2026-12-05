@@ -2,6 +2,9 @@ import sys
 import csdataset.dataset as csd
 import matplotlib.pyplot as plt
 import torch
+import numpy as np
+
+from csdataset.model.prediction import Prediction
 
 def visualize_sample(img: torch.Tensor, mask: torch.Tensor) -> None:
     img_hwc = img.detach().cpu().permute(1, 2, 0).numpy()
@@ -9,7 +12,6 @@ def visualize_sample(img: torch.Tensor, mask: torch.Tensor) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     axes[0].imshow(img_hwc)
     axes[1].imshow(mask)
-
     plt.tight_layout()
     plt.show()
 
@@ -37,4 +39,6 @@ result = dataset[18]
 if result is not None:
     img, mask = result
 
-visualize_sample(img, mask)
+pred = Prediction(img, mask)
+#pred.show_with_mask()
+pred.plot_interactive()

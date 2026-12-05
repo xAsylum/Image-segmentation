@@ -57,11 +57,12 @@ _FEATURE_FROM_COLOR = {
     feature.get_color(): feature for feature in Feature
 }
 
-def feature_from_color(color: Tuple[int, int, int]) -> Feature | None:
-    if color in _FEATURE_FROM_COLOR.keys():
-        return _FEATURE_FROM_COLOR[color]
-    return None
+_FEATURE_FROM_ID = {
+    feature.get_id(): feature for feature in Feature
+}
 
+def feature_from_id(id: int) -> Feature:
+    return _FEATURE_FROM_ID[id]
 
 def convert_mask(mask_rgb):
     mask_np = np.asarray(mask_rgb)
