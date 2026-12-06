@@ -1,5 +1,7 @@
+from matplotlib.backend_bases import Event, MouseEvent
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from matplotlib.widgets import Button
 import numpy as np
 import torch
 
@@ -35,7 +37,7 @@ class Prediction:
         combined_mask = np.isin(self._mask, selected_ids)[..., None]
         return np.where(combined_mask, self._image, color_mask)
     
-    def plot_interactive(self):
+    def plot_interactive(self, listlength = 5):
         valid_features = self.detected_classes()
         if not valid_features:
             print("No features detected to plot.")
@@ -48,7 +50,10 @@ class Prediction:
 
         colors = [np.asarray(f.get_color()) / 255.0 for f in valid_features]
         n = len(valid_features)
-        visible_rows = n
+        visible_rows = listlength
+        pagecount = (n + (listlength - 1)) // listlength
+        page = 0
+        height = 0.5
 
         fig, ax_img = plt.subplots(figsize=(10, 6))
         plt.subplots_adjust(left=0.33)
@@ -57,14 +62,62 @@ class Prediction:
         ax_img.axis("off")
         ax_img.set_title("Image partitioned by predicted classes")
 
-        ax_list = fig.add_axes(rect=(0.02, 0.1, 0.25, 0.8))
+        ax_list = fig.add_axes(rect=(0.02, height / 2, 0.25, height))
         ax_list.set_xlim(0, 1)
-        ax_list.set_ylim(visible_rows, 0)
         ax_list.set_xticks([])
         ax_list.set_yticks([])
 
+        ax_allbtn = fig.add_axes(rect=(0.02, height/2 + height, 0.125, 0.05))
+        ax_nonebtn = fig.add_axes(rect=(0.145, height/2 + height, 0.125, 0.05))
+
+        ax_nextbtn = fig.add_axes(rect=(0.02, height/2 - 0.05, 0.125, 0.05))
+        ax_prevbtn = fig.add_axes(rect=(0.145, height/2 - 0.05, 0.125, 0.05))
+
         row_patches = []
         check_marks = []
+
+        allbtn = Button(ax_allbtn, "■")
+        nonebtn = Button(ax_nonebtn, "▢")
+
+        prevbtn = Button(ax_nextbtn, "←")
+        nextbtn = Button(ax_prevbtn, "➔")
+
+        def regenerate():
+            start = page * visible_rows
+            ax_list.set_ylim(start + visible_rows, start)
+            selected_ids = [i for i, is_on in zip(label_ids, active) if is_on]
+            img_display.set_data(self.build_image(selected_ids, color_mask))
+            fig.canvas.draw_idle()
+
+        def update_all(val):
+            for i in range(n):
+                active[i] = val
+                check_marks[i].set_visible(val)
+            regenerate()
+
+        regenerate()
+        def allclick(_):
+            update_all(True)
+        
+        def noneclick(_):
+            update_all(False)
+
+        def nextclick(_):
+            nonlocal page
+            page = min(pagecount - 1, page + 1)
+            regenerate()
+
+        def prevclick(_):
+            nonlocal page
+            page = max(0, page - 1)
+            regenerate()
+
+        
+        allbtn.on_clicked(allclick)
+        nonebtn.on_clicked(noneclick)
+
+        nextbtn.on_clicked(nextclick)
+        prevbtn.on_clicked(prevclick)
 
         for i, (label, rgb) in enumerate(zip(labels, colors)):
             r, g, b = rgb
@@ -96,16 +149,14 @@ class Prediction:
             )
 
 
-        def on_click(event):
+        def event_update_single(event):
             if event.inaxes != ax_list or event.ydata is None:
                 return
             idx = int(event.ydata)
             if 0 <= idx < n:
                 active[idx] = not active[idx]
                 check_marks[idx].set_visible(active[idx])
-                selected_ids = [i for i, is_on in zip(label_ids, active) if is_on]
-                img_display.set_data(self.build_image(selected_ids, color_mask))
-                fig.canvas.draw_idle()
+                regenerate()
 
-        fig.canvas.mpl_connect("button_press_event", on_click)
+        fig.canvas.mpl_connect("button_press_event", event_update_single)
         plt.show()
