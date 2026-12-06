@@ -11,16 +11,12 @@ class Prediction:
         self._image = img.detach().cpu().permute(1, 2, 0).numpy()
 
     def show_with_mask(self):
-        if self._mask is None:
-            raise Exception("Set mask first!")
         plt.imshow(self._image)
         classes = self.detected_classes()
         plt.imshow(self.build_color_mask(classes), alpha=0.5)
         plt.show()
 
     def detected_classes(self) -> list[Feature]:
-        if self._mask is None:
-            return []
         classes = np.unique(self._mask)
         return [feature_from_id(id) for id in classes]
 
