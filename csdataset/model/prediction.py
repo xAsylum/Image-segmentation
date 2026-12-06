@@ -12,10 +12,11 @@ class Prediction:
         self._mask:np.ndarray = mask.detach().cpu().numpy()
         self._image = img.detach().cpu().permute(1, 2, 0).numpy()
 
-    def show_with_mask(self):
+    def plot_with_mask(self):
         plt.imshow(self._image)
         classes = self.detected_classes()
-        plt.imshow(self.build_color_mask(classes), alpha=0.5)
+        plt.imshow(self.build_color_mask(classes), alpha=0.3)
+        plt.axis('off')
         plt.show()
 
     def detected_classes(self) -> list[Feature]:
