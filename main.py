@@ -18,7 +18,7 @@ def visualize_sample(img: torch.Tensor, mask: torch.Tensor) -> None:
 dataset = csd.create_dataset(
     path='/Users/jakubwieliczko/agh/python/Image-segmentation/data/test',
     datasetType=csd.DatasetType.TRAIN,
-    datasetSetting=csd.DatasetSettings.lazyLoadingForBatches(16)
+    datasetSetting=csd.DatasetSettings.lazyLoadingForAll()
 )
 
 result = dataset[0]

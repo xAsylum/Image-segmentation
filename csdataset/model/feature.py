@@ -64,12 +64,12 @@ _FEATURE_FROM_ID = {
 def feature_from_id(id: int) -> Feature:
     return _FEATURE_FROM_ID[id]
 
-def convert_mask(mask_rgb):
-    mask_np = np.asarray(mask_rgb)
-    mask = np.full(mask_rgb.shape[:2], 255, dtype=np.int64)
+_COLOR_LUT = np.full(1 << 24, 255, dtype=np.uint8)
+for feature in _FEATURE_FROM_COLOR.values():
+    r, g, b = feature.get_color()
+    _COLOR_LUT[(r << 16) | (g << 8) | b] = feature.get_id()
 
-    for feature in _FEATURE_FROM_COLOR.values():
-        pixels = np.all(mask_np == feature.get_color(), axis=-1)
-        mask[pixels] = feature.get_id()
-
-    return torch.from_numpy(mask)
+def convert_mask(mask_rgb: np.ndarray) -> torch.Tensor:
+    mask_np = np.asarray(mask_rgb, dtype=np.int32)
+    packed = (mask_np[..., 0] << 16) | (mask_np[..., 1] << 8) | mask_np[..., 2]
+    return torch.from_numpy(_COLOR_LUT[packed])
